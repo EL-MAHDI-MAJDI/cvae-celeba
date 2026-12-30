@@ -41,6 +41,27 @@ The first column is the same classifier on real test images.
 **Takeaways:** a lower beta gives better reconstructions. A higher beta gives better generation
 and attribute control. Control of `Blond_Hair` remains weak.
 
+## Latent space experiments
+
+Both experiments use the beta = 2 model on real test images.
+
+### Attribute editing
+
+Each row is one test face. Columns: reconstruction, then `Smiling`, `Eyeglasses`, `Male`
+and `Blond_Hair` flipped (added if absent, removed if present).
+
+![Attribute editing](results/editing.png)
+
+Smile and glasses edits work well. The `Male` edit also changes identity, and `Blond_Hair` is weak.
+
+### Latent interpolation
+
+Each row moves gradually from one face to another (latent vector and attributes).
+
+![Latent interpolation](results/interpolation.png)
+
+Transitions are smooth. Intermediate faces are blurrier when the two poses differ a lot.
+
 ## Installation
 
     python -m venv venv
@@ -54,6 +75,7 @@ and attribute control. Control of `Blond_Hair` remains weak.
     python train.py
     python generate.py --attrs Smiling Eyeglasses
     python compare.py
+    python experiments.py
 
 The settings are in `src/config.py`. To reproduce the training, use `BETA = 0.5` and
 `EPOCHS = 50`, then set `BETA = 2.0` and `EPOCHS = 65` and run `train.py` again.
@@ -67,6 +89,7 @@ For the evaluation, copy the checkpoint after each stage to
 
 - Generated images are blurry, especially hair and background.
 - FID is computed on 64x64 images, so it is not comparable with values from other protocols.
+- Identity is only partly preserved, and small details are smoothed out.
 - Results come from a single training run.
 
 ## Dataset
