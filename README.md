@@ -1,7 +1,7 @@
 # Conditional VAE on CelebA
 
-PyTorch implementation of a Conditional Variational Autoencoder that generates 64x64 faces
-controlled by four attributes: `Smiling`, `Eyeglasses`, `Male`, `Blond_Hair`.
+PyTorch implementation of a Conditional Variational Autoencoder (CVAE) that generates 64x64
+faces controlled by four attributes: `Smiling`, `Eyeglasses`, `Male`, `Blond_Hair`.
 
 ## Results
 
@@ -9,16 +9,37 @@ Each column uses the same latent vector z. Rows: no attribute, Smiling, Eyeglass
 
 ![Attribute comparison](results/compare.png)
 
-Values below are from the last training batch, so they are only indicative.
+## Model
 
-| Model | Beta | Latent size | Loss | Epochs | Reconstruction | KL |
-|---|---|---|---|---|---|---|
-| v1 | 1 | 128 | MSE + KL | 25 | ~108 | ~56 |
-| v2 | 0.5 | 256 | MSE + KL + VGG16 perceptual | 50 | ~53 | ~216 |
-| v2 fine-tuned | 2 | 256 | MSE + KL + VGG16 perceptual | 65 | ~97-109 | ~68-72 |
+- Convolutional encoder and decoder, latent size 256.
+- The attributes are added to the encoder as extra channels and concatenated to z in the decoder.
+- Loss: pixel MSE + beta x KL divergence + VGG16 perceptual loss.
 
-A lower beta gave better reconstructions. A higher beta gave cleaner random generation.
-The repository contains the v2 code.
+## Quantitative evaluation
+
+Computed on the CelebA test set (19,962 images).
+The beta = 2 model was fine-tuned from the beta = 0.5 model (epochs 51 to 65).
+
+| Metric | beta = 0.5 | beta = 2 |
+|---|---|---|
+| Reconstruction loss (lower is better) | **52.0** | 99.5 |
+| Perceptual loss (lower is better) | **13.38** | 18.17 |
+| KL divergence | 220.0 | 68.8 |
+| FID, reconstruction (lower is better) | **35.3** | 46.8 |
+| FID, generation (lower is better) | 65.2 | **60.5** |
+
+Attribute control: balanced accuracy of a ResNet18 classifier on generated faces.
+The first column is the same classifier on real test images.
+
+| Attribute | Real images | beta = 0.5 | beta = 2 |
+|---|---|---|---|
+| Smiling | 92.0% | 88.6% | 94.2% |
+| Eyeglasses | 97.9% | 93.4% | 98.6% |
+| Male | 97.7% | 91.8% | 96.7% |
+| Blond_Hair | 91.2% | 62.6% | 65.8% |
+
+**Takeaways:** a lower beta gives better reconstructions. A higher beta gives better generation
+and attribute control. Control of `Blond_Hair` remains weak.
 
 ## Installation
 
@@ -34,15 +55,21 @@ The repository contains the v2 code.
     python generate.py --attrs Smiling Eyeglasses
     python compare.py
 
-The settings are in `src/config.py`. The published values are `BETA = 2.0` and `EPOCHS = 65`.
-The fine-tuned model was trained with `BETA = 0.5` up to epoch 50, then `BETA = 2.0`.
+The settings are in `src/config.py`. To reproduce the training, use `BETA = 0.5` and
+`EPOCHS = 50`, then set `BETA = 2.0` and `EPOCHS = 65` and run `train.py` again.
+
+For the evaluation, copy the checkpoint after each stage to
+`checkpoints/cvae_v2_beta05.pt` and `checkpoints/cvae_v2_beta2.pt`, then run:
+
+    python evaluate.py
 
 ## Limitations
 
 - Generated images are blurry, especially hair and background.
-- No quantitative metric (such as FID) has been computed.
+- FID is computed on 64x64 images, so it is not comparable with values from other protocols.
+- Results come from a single training run.
 
 ## Dataset
 
 [CelebA](https://mmlab.ie.cuhk.edu.hk/projects/CelebA.html), for non-commercial research only.
-The images are not included in this repository.
+The dataset images are not included in this repository.

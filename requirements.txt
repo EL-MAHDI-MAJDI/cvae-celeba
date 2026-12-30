@@ -5,3 +5,7 @@ tqdm
 # torch et torchvision : installer separement avec CUDA (voir README)
 
 kagglehub
+torchmetrics
+torch-fidelity
+torchmetrics
+torch-fidelity
