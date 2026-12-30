@@ -96,3 +96,8 @@ For the evaluation, copy the checkpoint after each stage to
 
 [CelebA](https://mmlab.ie.cuhk.edu.hk/projects/CelebA.html), for non-commercial research only.
 The dataset images are not included in this repository.
+
+## Demo
+
+    pip install gradio
+    python app.py

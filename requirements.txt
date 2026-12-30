@@ -9,3 +9,4 @@ torchmetrics
 torch-fidelity
 torchmetrics
 torch-fidelity
+gradio
