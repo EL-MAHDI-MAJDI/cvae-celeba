@@ -2,14 +2,8 @@ numpy
 pandas
 pillow
 tqdm
-# torch et torchvision : installer separement avec CUDA (voir README)
-
 kagglehub
 torchmetrics
 torch-fidelity
-torchmetrics
-torch-fidelity
 gradio
-torchmetrics
-torch-fidelity
-gradio
+# torch and torchvision: install separately with CUDA (see README)

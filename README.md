@@ -5,7 +5,7 @@ faces controlled by four attributes: `Smiling`, `Eyeglasses`, `Male`, `Blond_Hai
 
 ## Results
 
-Each column uses the same latent vector z. Rows: no attribute, Smiling, Eyeglasses, Male, Blond_Hair.
+Generated with the beta = 2 model. Each column uses the same latent vector z. Rows: no attribute, Smiling, Eyeglasses, Male, Blond_Hair.
 
 ![Attribute comparison](results/compare.png)
 
@@ -14,6 +14,7 @@ Each column uses the same latent vector z. Rows: no attribute, Smiling, Eyeglass
 - Convolutional encoder and decoder, latent size 256.
 - The attributes are added to the encoder as extra channels and concatenated to z in the decoder.
 - Loss: pixel MSE + beta x KL divergence + VGG16 perceptual loss.
+- CVAE-GAN variant: a conditional discriminator adds adversarial and feature matching losses.
 
 ## Quantitative evaluation
 
@@ -41,6 +42,8 @@ The first column is the same classifier on real test images.
 **Takeaways:** the CVAE-GAN gives the most realistic images (lowest FID). The beta = 2 model
 follows the attributes best. Control of `Blond_Hair` remains weak in all models.
 
+Generation metrics use z sampled from N(0, I), not the sampling method of the demo.
+
 ## Latent space experiments
 
 Both experiments use the CVAE-GAN on real test images.
@@ -62,6 +65,29 @@ Each row moves gradually from one face to another (latent vector and attributes)
 
 Transitions are smooth. Intermediate faces are blurrier when the two poses differ a lot.
 
+## Project structure
+
+    cvae-celeba/
+    ├── src/
+    │   ├── __init__.py
+    │   ├── config.py        settings
+    │   ├── dataset.py       CelebA loading
+    │   ├── model.py         CVAE and loss
+    │   └── perceptual.py    VGG16 perceptual loss
+    ├── results/             images shown in this README
+    ├── data/                dataset (not tracked)
+    ├── checkpoints/         trained models (not tracked)
+    ├── outputs/             generated images (not tracked)
+    ├── download_data.py     download CelebA
+    ├── train.py             train the CVAE
+    ├── train_gan.py         train the CVAE-GAN
+    ├── evaluate.py          losses, FID, attribute control
+    ├── experiments.py       attribute editing and interpolation
+    ├── generate.py          generate faces
+    ├── compare.py           same z, different attributes
+    ├── app.py               Gradio demo
+    └── requirements.txt
+
 ## Installation
 
     python -m venv venv
@@ -76,7 +102,7 @@ Transitions are smooth. Intermediate faces are blurrier when the two poses diffe
     python train_gan.py
     python generate.py --attrs Smiling Eyeglasses
     python compare.py
-    python experiments.py
+    python experiments.py --ckpt cvae_gan.pt
 
 The settings are in `src/config.py`. To reproduce the training, use `BETA = 0.5` and
 `EPOCHS = 50`, then set `BETA = 2.0` and `EPOCHS = 65` and run `train.py` again.
@@ -91,6 +117,10 @@ from the first one and saves `checkpoints/cvae_gan.pt`. Then run:
 
     pip install gradio
     python app.py
+
+The Generate tab samples z from a Gaussian fitted to the latent codes of training images
+with matching attributes (ex-post density estimation).
+It requires `checkpoints/cvae_gan.pt` and `checkpoints/attr_clf.pt` (created by `evaluate.py`).
 
 ## Limitations
 
