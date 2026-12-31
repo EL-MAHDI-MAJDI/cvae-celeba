@@ -10,3 +10,6 @@ torch-fidelity
 torchmetrics
 torch-fidelity
 gradio
+torchmetrics
+torch-fidelity
+gradio

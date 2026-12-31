@@ -17,33 +17,33 @@ Each column uses the same latent vector z. Rows: no attribute, Smiling, Eyeglass
 
 ## Quantitative evaluation
 
-Computed on the CelebA test set (19,962 images).
-The beta = 2 model was fine-tuned from the beta = 0.5 model (epochs 51 to 65).
+Computed on the CelebA test set (19,962 images). The beta = 2 model (epochs 51 to 65) and the
+CVAE-GAN (10 epochs with a conditional discriminator) were both fine-tuned from the beta = 0.5 model.
 
-| Metric | beta = 0.5 | beta = 2 |
-|---|---|---|
-| Reconstruction loss (lower is better) | **52.0** | 99.5 |
-| Perceptual loss (lower is better) | **13.38** | 18.17 |
-| KL divergence | 220.0 | 68.8 |
-| FID, reconstruction (lower is better) | **35.3** | 46.8 |
-| FID, generation (lower is better) | 65.2 | **60.5** |
+| Metric | beta = 0.5 | beta = 2 | CVAE-GAN |
+|---|---|---|---|
+| Reconstruction loss (lower is better) | **52.0** | 99.5 | 52.9 |
+| Perceptual loss (lower is better) | **13.38** | 18.17 | 13.74 |
+| KL divergence | 220.0 | 68.8 | 225.4 |
+| FID, reconstruction (lower is better) | 35.3 | 46.8 | **24.2** |
+| FID, generation (lower is better) | 65.2 | 60.5 | **49.1** |
 
 Attribute control: balanced accuracy of a ResNet18 classifier on generated faces.
 The first column is the same classifier on real test images.
 
-| Attribute | Real images | beta = 0.5 | beta = 2 |
-|---|---|---|---|
-| Smiling | 92.0% | 88.6% | 94.2% |
-| Eyeglasses | 97.9% | 93.4% | 98.6% |
-| Male | 97.7% | 91.8% | 96.7% |
-| Blond_Hair | 91.2% | 62.6% | 65.8% |
+| Attribute | Real images | beta = 0.5 | beta = 2 | CVAE-GAN |
+|---|---|---|---|---|
+| Smiling | 92.0% | 88.6% | 94.2% | 87.6% |
+| Eyeglasses | 97.9% | 93.4% | 98.6% | 94.4% |
+| Male | 97.7% | 91.8% | 96.7% | 90.6% |
+| Blond_Hair | 91.2% | 62.6% | 65.8% | 62.4% |
 
-**Takeaways:** a lower beta gives better reconstructions. A higher beta gives better generation
-and attribute control. Control of `Blond_Hair` remains weak.
+**Takeaways:** the CVAE-GAN gives the most realistic images (lowest FID). The beta = 2 model
+follows the attributes best. Control of `Blond_Hair` remains weak in all models.
 
 ## Latent space experiments
 
-Both experiments use the beta = 2 model on real test images.
+Both experiments use the CVAE-GAN on real test images.
 
 ### Attribute editing
 
@@ -73,6 +73,7 @@ Transitions are smooth. Intermediate faces are blurrier when the two poses diffe
 
     python download_data.py
     python train.py
+    python train_gan.py
     python generate.py --attrs Smiling Eyeglasses
     python compare.py
     python experiments.py
@@ -81,9 +82,15 @@ The settings are in `src/config.py`. To reproduce the training, use `BETA = 0.5`
 `EPOCHS = 50`, then set `BETA = 2.0` and `EPOCHS = 65` and run `train.py` again.
 
 For the evaluation, copy the checkpoint after each stage to
-`checkpoints/cvae_v2_beta05.pt` and `checkpoints/cvae_v2_beta2.pt`, then run:
+`checkpoints/cvae_v2_beta05.pt` and `checkpoints/cvae_v2_beta2.pt`. `train_gan.py` starts
+from the first one and saves `checkpoints/cvae_gan.pt`. Then run:
 
     python evaluate.py
+
+## Demo
+
+    pip install gradio
+    python app.py
 
 ## Limitations
 
@@ -96,8 +103,3 @@ For the evaluation, copy the checkpoint after each stage to
 
 [CelebA](https://mmlab.ie.cuhk.edu.hk/projects/CelebA.html), for non-commercial research only.
 The dataset images are not included in this repository.
-
-## Demo
-
-    pip install gradio
-    python app.py

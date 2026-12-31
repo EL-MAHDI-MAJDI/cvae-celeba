@@ -13,7 +13,7 @@ from src.perceptual import Perceptual
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 CKPT_DIR = config.CKPT_PATH.parent
-MODELS = {"beta=0.5": "cvae_v2_beta05.pt", "beta=2": "cvae_v2_beta2.pt"}
+MODELS = {"beta=0.5": "cvae_v2_beta05.pt", "beta=2": "cvae_v2_beta2.pt", "cvae-gan": "cvae_gan.pt"}
 CLF_PATH = CKPT_DIR / "attr_clf.pt"
 MEAN = torch.tensor([0.485, 0.456, 0.406], device=DEVICE).view(1, 3, 1, 1)
 STD = torch.tensor([0.229, 0.224, 0.225], device=DEVICE).view(1, 3, 1, 1)

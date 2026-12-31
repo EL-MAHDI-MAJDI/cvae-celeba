@@ -20,7 +20,7 @@ def load(net, path, key=None):
     return net.to(DEVICE).eval()
 
 
-model = load(CVAE(len(config.ATTRS), config.LATENT_DIM), CKPT_DIR / "cvae_v2_beta2.pt", "model")
+model = load(CVAE(len(config.ATTRS), config.LATENT_DIM), CKPT_DIR / "cvae_gan.pt", "model")
 clf = resnet18()
 clf.fc = nn.Linear(clf.fc.in_features, len(config.ATTRS))
 clf = load(clf, CKPT_DIR / "attr_clf.pt")   # created by evaluate.py
