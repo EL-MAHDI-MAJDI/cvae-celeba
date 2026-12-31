@@ -6,9 +6,9 @@ import torch.nn.functional as F
 from torchvision.models import resnet18
 from torchvision.transforms import functional as TF
 from torchvision.utils import make_grid
-
 from src import config
 from src.model import CVAE
+from src.dataset import CelebA
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 CKPT_DIR = config.CKPT_PATH.parent
@@ -47,10 +47,34 @@ def prepare(img):
 
 
 @torch.no_grad()
+def encode_bank(n=20000):
+    loader = torch.utils.data.DataLoader(CelebA("train"), batch_size=128, shuffle=True,
+                                         generator=torch.Generator().manual_seed(0))
+    zs, ys = [], []
+    for x, y in loader:
+        y = y.to(DEVICE)
+        zs.append(model.encode(x.to(DEVICE), y)[0])
+        ys.append(y)
+        if len(zs) * 128 >= n:
+            break
+    return torch.cat(zs), torch.cat(ys)
+
+
+print("Encoding training images...")
+BANK_Z, BANK_Y = encode_bank()
+
+
+@torch.no_grad()
 def generate(names, temperature, seed):
     torch.manual_seed(int(seed))
-    z = temperature * torch.randn(8, config.LATENT_DIM, device=DEVICE)
-    return to_pil(model.decode(z, to_vector(names, 8)), 3)
+    y = to_vector(names, 8)
+    z = BANK_Z[(BANK_Y == y[0]).all(1)]       # real images with the same attributes
+    if len(z) < 300:                          # rare combination: use all images
+        z = BANK_Z
+    mean = z.mean(0)
+    centered = z - mean
+    eps = torch.randn(8, len(z), device=DEVICE) / (len(z) - 1) ** 0.5
+    return to_pil(model.decode(mean + temperature * eps @ centered, y), 3)
 
 
 @torch.no_grad()
